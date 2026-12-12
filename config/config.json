@@ -1,10 +1,14 @@
 {
   "plugins": {
+    "agy-dart": {
+      "enabled": true
+    },
     "browse": {
+      "enabled": true,
       "installedFrom": {
         "id": "antigravity-plugins-partners/plugin/browse",
         "marketplace": "antigravity-plugins-partners",
-        "version": "0.3.0"
+        "version": "0.3.0-agy.cf6ff9a7"
       }
     },
     "swarm": {
@@ -34,8 +38,8 @@
     "contrast": "CONTRAST_LEVEL_DEFAULT",
     "enableTerminalSandbox": false,
     "nonWorkspaceFileAccessPolicy": "AGENT_SETTING_POLICY_ALLOW",
-    "orchestratorExecutorModel": "MODEL_UNSPECIFIED",
-    "orchestratorModel": "MODEL_UNSPECIFIED",
+    "orchestratorExecutorModel": "MODEL_PLACEHOLDER_M528",
+    "orchestratorModel": "MODEL_PLACEHOLDER_M535",
     "permissionGrantsV2Migrated": true,
     "permissionPreset": "AGENT_PERMISSION_PRESET_TURBO",
     "remoteControlEnabled": true,

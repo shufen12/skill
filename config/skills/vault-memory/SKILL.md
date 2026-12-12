@@ -20,12 +20,15 @@ description: >-
 
 ## 一、读取流程
 
-### 1. 查跨会话工作记忆（偏好 / 项目上下文 / 踩坑）
-按需读取（只读相关文件，不全盘扫库）：
+### 1. 查跨会话工作记忆（背景 / 偏好 / 项目上下文 / 踩坑）
+按需读取（只读相关热层文件，不全盘扫库）：
 - `c:\Users\ShuFen\Documents\Obsidian Vault\ai-memory\_index.md`
+- `c:\Users\ShuFen\Documents\Obsidian Vault\ai-memory\profile.md`
 - `c:\Users\ShuFen\Documents\Obsidian Vault\ai-memory\preferences.md`
 - `c:\Users\ShuFen\Documents\Obsidian Vault\ai-memory\projects.md`
 - `c:\Users\ShuFen\Documents\Obsidian Vault\ai-memory\lessons.md`
+
+> **冷热读取边界**：以上 5 个文件为热层（按需读取）；`ai-memory/archive/` 为冷归档层，日常新会话**默认不读取**，仅当热层指针提示或用户点名回溯历史时按需查阅。
 
 ### 2. 查个人知识库（概念、判断、已整理笔记）
 严格遵循库内 `CLAUDE.md` 第 11 节（问答模式）：
@@ -46,6 +49,7 @@ description: >-
 
 **操作规范**：
 - 使用原生 `edit_file` / `write_file` 精确更新对应文件（尽量合并覆盖旧条目，避免同义膨胀）。
+- 当热层文件超限（>150 行或 >8 KB）、项目终结/搁置超 60 天，或用户阶段/偏好发生结构性变更时，按 `ai-memory/_index.md` 将旧条目剪切归档至 `ai-memory/archive/`，并在原热文件文末保留 1 行冷归档指针。
 - **每次写入后，必须在当轮回复末尾简短告知用户记录了什么、写进了哪个文件。**
 
 ### 2. `wiki/`、`原始资料/`、`我的/`（默认只读，点名才写）
