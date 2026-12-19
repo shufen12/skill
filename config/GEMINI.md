@@ -17,11 +17,11 @@
 
 - **记忆库根目录**：`c:\Users\ShuFen\Documents\Obsidian Vault`（库内唯一权威规则为 `CLAUDE.md`）。
 - **独立 AI 记忆区（`ai-memory/`）**：跨工作区遇用户长期偏好、项目/环境上下文或已验证踩坑经验，可读取并直接增量写入 `ai-memory/`（禁记流水账，不与 `ai-study-tracker` 重复记每日学习进度），**写入后必须在当轮回复末简短告知记录了什么**；详细约定见 `vault-memory` skill。
-- **核心知识区（`wiki/`、`原始资料/`、`我的/`）**：跨工作区对话默认**只读**（回答个人知识优先查 `wiki/_index.md`，不编造）；仅在用户明确点名沉淀时，先读库内 `CLAUDE.md` 再按其规范写入。
+- **核心知识区（`00_收件箱/`、`01_主线项目/`、`02_知识库/`、`03_资料库/`）**：跨工作区对话默认**只读**（回答个人知识优先查 `02_知识库/_index.md`，不编造）；仅在用户明确点名沉淀时，先读库内 `CLAUDE.md`（v2.0）再按其规范写入。
 
 ## 全局 Skill 单一权威源与跨 Agent 同步协议
 
-- **唯一权威源**：凡新建或更新个人全局 Skill，**严禁仅写入单个 Agent 目录**；必须先将本体写入 `c:\Users\ShuFen\Documents\Obsidian Vault\skills\<kebab-case-name>\SKILL.md`（含标准 YAML `name` 与 `description`，并遵循 Vault `CLAUDE.md` 第 8 节结构），同步更新 Vault `index.md` 与 `CLAUDE.md` 技能台账。
+- **唯一权威源**：凡新建或更新个人全局 Skill，**严禁仅写入单个 Agent 目录**；必须先将本体写入 `c:\Users\ShuFen\Documents\Obsidian Vault\skills\<kebab-case-name>\SKILL.md`（含标准 YAML `name` 与 `description`，并遵循 Vault `CLAUDE.md` 第 5 节结构），同步更新 Vault `CLAUDE.md` 技能台账。
 - **跨端对接硬约束（Windows）**：通过 `cross-agent-skill-sync` 技能脚本将权威源同步至本机全部 Agent 全局目录并完成核验：
   - **Antigravity**（`~/.gemini/config/skills/<name>`）：必须使用**实体目录 + 文件 NTFS HardLink**（Antigravity 会跳过目录级 Junction）；
   - **Claude Code / Codex / WorkBuddy / 通用 `.agents`**（`~/.claude/skills/`、`~/.codex/skills/`、`~/.workbuddy/skills/`、`~/.agents/skills/`）：使用 **NTFS Directory Junction** 指向 Obsidian 权威目录。

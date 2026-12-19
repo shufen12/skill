@@ -1,0 +1,14 @@
+{
+  "ignoreExact": [
+    ".system",
+    "dialog-distill",
+    "grill-me",
+    "grilling",
+    "caveman",
+    "hindsight-coding-agent"
+  ],
+  "ignorePrefixes": [
+    "copilot-",
+    "."
+  ]
+}

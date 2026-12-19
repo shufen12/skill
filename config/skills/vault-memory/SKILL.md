@@ -5,16 +5,16 @@ description: >-
   c:\Users\ShuFen\Documents\Obsidian Vault. Use when recalling or recording
   cross-session user preferences, project/environment context, or verified
   technical lessons in ai-memory/, when answering questions from the user's
-  wiki/, or when the user explicitly asks to save/distill insights into the Vault.
+  02_知识库/, or when the user explicitly asks to save/distill insights into the Vault.
 ---
 
-# Vault Memory（跨工作区记忆库协议）
+# Vault Memory（跨工作区记忆库协议 · 适配 Vault v2.0）
 
 **记忆库根目录**：`c:\Users\ShuFen\Documents\Obsidian Vault`
 
 本技能将 Obsidian Vault 分为两个严格隔离的区：
 1. **`ai-memory/`（AI 独立记忆区）**：跨工作区可读取、可直接增量写入。
-2. **`wiki/`、`原始资料/`、`我的/`（核心知识库）**：跨工作区默认**只读**；仅用户明确要求沉淀时才按 `CLAUDE.md` 写入。
+2. **`00_收件箱/`、`01_主线项目/`、`02_知识库/`、`03_资料库/`（核心知识库）**：跨工作区默认**只读**；仅用户明确要求沉淀时才按 `CLAUDE.md`（v2.0）写入。
 
 ---
 
@@ -30,12 +30,12 @@ description: >-
 
 > **冷热读取边界**：以上 5 个文件为热层（按需读取）；`ai-memory/archive/` 为冷归档层，日常新会话**默认不读取**，仅当热层指针提示或用户点名回溯历史时按需查阅。
 
-### 2. 查个人知识库（概念、判断、已整理笔记）
-严格遵循库内 `CLAUDE.md` 第 11 节（问答模式）：
-1. 先读 `c:\Users\ShuFen\Documents\Obsidian Vault\wiki\_index.md` 定位候选条目。
-2. 再读目标 `wiki/<条目>.md` 的「摘要」「正文」「我的判断」。
-3. 不够时按 `sources` 路径仅读取 `原始资料/` 对应段落。
-4. 库内没有就直说「wiki 里没有」，禁止拿模型常识冒充库内知识。
+### 2. 查个人知识库（概念、速查、已整理笔记）
+严格遵循库内 `CLAUDE.md`（v2.0）第 3 节（问答模式）：
+1. 先读 `c:\Users\ShuFen\Documents\Obsidian Vault\02_知识库\_index.md` 定位候选条目。
+2. 再读目标 `02_知识库/<条目>.md` 的「摘要」「要点/正文」「我的备注/判断」。
+3. 不够时按 `sources` 路径仅读取 `03_资料库/` 或 `01_主线项目/` 对应段落。
+4. 库内没有就直说「知识库里没有」，禁止拿模型常识冒充库内知识。
 
 ---
 
@@ -52,9 +52,9 @@ description: >-
 - 当热层文件超限（>150 行或 >8 KB）、项目终结/搁置超 60 天，或用户阶段/偏好发生结构性变更时，按 `ai-memory/_index.md` 将旧条目剪切归档至 `ai-memory/archive/`，并在原热文件文末保留 1 行冷归档指针。
 - **每次写入后，必须在当轮回复末尾简短告知用户记录了什么、写进了哪个文件。**
 
-### 2. `wiki/`、`原始资料/`、`我的/`（默认只读，点名才写）
-只有用户明确表示「记进 wiki / 存进原始资料 / 放到我的草稿」时才写入，且**动笔前必须先读取 `c:\Users\ShuFen\Documents\Obsidian Vault\CLAUDE.md`**：
-- **绝不改 `原始资料/` 正文**（只可按需放新文件或补 frontmatter）；
-- **绝不代写 `wiki/` 条目的「我的判断」**（留空/「待补」或只记用户亲口表达的立场）；
-- **AI 生成或大幅改写内容绝不放进 `我的/定稿/`**；
+### 2. `00_收件箱/`、`01_主线项目/`、`02_知识库/`、`03_资料库/`（默认只读，点名才写）
+只有用户明确表示「记进知识库 / 丢进收件箱 / 存进资料库」时才写入，且**动笔前必须先读取 `c:\Users\ShuFen\Documents\Obsidian Vault\CLAUDE.md`**：
+- **绝不改 `03_资料库/` 原文**（只可按需放新文件或补 frontmatter）；
+- **绝不代写 `02_知识库/` 条目的个人立场/备注**（无则留空，不硬凑）；
+- **严禁递归删除 `01_主线项目/*/notes` 挂载目录**（NTFS Junction，直连外部工作区）；
 - 在该 Vault 中若使用 `agy-dart_fast` 遇 `EPERM` 临时文件报错，改用原生 `edit_file` / `write_file`。

@@ -1,85 +1,83 @@
 ---
 name: cross-agent-skill-sync
 description: >-
-  Single-source-of-truth workflow and PowerShell sync script for creating,
-  updating, or repairing personal global skills in Obsidian Vault and deploying
-  them to all installed AI agents (Antigravity, Claude Code, Codex, WorkBuddy,
-  and ~/.agents). Handles the Windows Antigravity ReparsePoint pitfall by using
-  real directories + NTFS HardLinks for Antigravity and NTFS Directory Junctions
-  for other agents. Use whenever creating a new global skill, modifying an
-  existing shared skill, syncing skills to Obsidian, or fixing skill discovery
-  across agents.
+  2.0 closed-loop skill sync system with single source of truth in Obsidian
+  Vault and automatic bidirectional sync across all installed AI agents
+  (Antigravity, Claude Code, Codex, WorkBuddy, and ~/.agents). Combines
+  PostToolUse auto-sync hooks, a 30-minute silent Windows fallback task,
+  reverse adoption, conflict resolution by newest mtime with backup, deletion
+  anti-resurrection via sync-state.json, and automatic Obsidian registry/index
+  maintenance. Use whenever creating, editing, deleting, syncing, or auditing
+  global skills across agents.
 ---
 
-# Cross-Agent Skill Sync（个人全局 Skill 单一权威源与多端同步）
+# Cross-Agent Skill Sync（2.0 全自动双向闭环体系）
 
-确保本机所有个人全局 Skill **唯一权威源存放在 Obsidian Vault**，并自动同步至本机全部 AI Agent，消除多端拷贝漂移与 Windows Antigravity Junction 静默失效问题。
+确保个人全局 Skill 的**唯一权威源落在 Obsidian Vault**，无论你在 **Antigravity、Claude Code、Codex、WorkBuddy、OpenAgents（`~/.agents`）或 Obsidian/编辑器** 任意一端新建、修改或卸载技能，都能自动回流 Obsidian 并同步给全部其他 Agent 复用。
 
 ## 什么时候用
 
-满足以下任一情形时必须执行本技能：
-1. 新建任意个人全局 Skill；
-2. 修改了 Obsidian Vault 中的共享 Skill（尤其是使用原子保存的编辑器后，需校验/修复 Antigravity 硬链接）；
-3. 新增或重装了 AI Agent 客户端，需一键补齐跨端联接；
-4. 排查某个 Skill 在 Antigravity 或其他 Agent 中未自动加载的原因。
+满足以下任一情形时启用（或由自动机制静默触发）：
+1. 在任意 Agent 或编辑器中新建、修改了个人全局 Skill（Antigravity 与 Claude Code 改完即刻自动触发，无需手敲命令）；
+2. 在 Codex / WorkBuddy / 市场中安装或手改了新技能，需要手动立即触发一次双向收编（不等 30 分钟计划任务兜底）；
+3. 需彻底卸载某个跨端技能（`-DeleteSkill <name>`）或检查 5 端健康状态（`-All -VerifyOnly`）；
+4. 排查某个 Skill 未被某个 Agent 发现、硬链接断链或 `CLAUDE.md` 漏登中文简介。
 
 ## 输入
 
-- **Skill 名称**（必填）：小写 `kebab-case`，例如 `google-ai-video-producer`（仅用小写字母、数字、连字符 `-`）。
-- **操作模式**：同步单个技能（`-SkillName <name>`）、全量同步修复（`-All`）或仅体检（`-VerifyOnly`）。
+- **运行模式**：
+  - `-Auto`：双向自动闭环（删技能传播 + 5 端新技能反向收编 + 断链冲突裁决 + 幂等前向同步 + 更新台账）；
+  - `-All`：全量检查与同步全部已纳管技能；
+  - `-SkillName <kebab-case>`：仅处理单个技能（Hook 单技能提速路径）；
+  - `-VerifyOnly`：仅只读体检 5 端硬链接/Junction 状态，不做任何修改；
+  - `-DeleteSkill <kebab-case>`：显式卸载技能（备份后清理 Obsidian 与全 5 端）；
+  - `-Quiet`：静默模式（供 Hook 与计划任务使用）。
+- **忽略黑名单**：同目录 `sync-ignore.json`（默认排除 `.system`、`dialog-distill`、`grill-me`、`grilling`、`caveman`、`hindsight-coding-agent` 及 `copilot-*` / `.` 前缀）。
 
 ## 步骤
 
-### 1. 在 Obsidian Vault 写入唯一权威源
+### 1. 自动化双保险架构（平时零手工操作）
 
-- 权威路径固定为：`c:\Users\ShuFen\Documents\Obsidian Vault\skills\<skill-name>\SKILL.md`（可选附 `scripts/`、`resources/`、`references/`）。
-- **工具注意**：在 Obsidian Vault 内写入/修改文件时优先使用原生文件写入/编辑工具（避免部分 MCP 批量编辑工具在 Windows 下触发 `EPERM` 临时文件权限错误）。
-- **Frontmatter 硬要求**（保证全部 Agent 解析器兼容）：顶部必须包含标准 YAML `name` 与 `description`（中英触发词并列，第三人称清晰说明触发场景）。
-- **正文结构**：遵循 Obsidian Vault `CLAUDE.md` 第 8 节规范，涵盖「什么时候用 / 输入 / 步骤 / 输出 / 坑」。
+1. **实时 `PostToolUse` Hook**：
+   - **Antigravity**：`C:\Users\ShuFen\.gemini\config\hooks.json` 监听 `write_file|edit_file|mcp_agy-dart_fast_apply_edits`；
+   - **Claude Code**：`C:\Users\ShuFen\.claude\settings.json` 监听 `Edit|Write|MultiEdit`；
+   - 均调用 `scripts/skill-sync-hook.mjs`：若未触碰 6 处 `skills/` 目录则在约 20ms 内静默放行；命中技能目录时自动执行 `sync-skill.ps1 -Auto -Quiet`（并自动捕获异常 fail-open，不阻塞正常开发）。
+2. **Windows 轻量兜底巡检**：
+   - 计划任务 `CrossAgentSkillSync` 每 **30 分钟**通过 `wscript.exe` 无闪窗运行 `scripts/run-sync-hidden.vbs`，自动兜底手改 Obsidian（编辑器原子保存断链）以及 Codex / WorkBuddy / OpenAgents 中的新增或改动。
 
-### 2. 运行确定性同步脚本（禁止手敲易错命令）
-
-在 PowerShell 中执行同步脚本：
+### 2. 手动按需执行（立即同步 / 体检 / 卸载）
 
 ```powershell
-# 同步单个新建或修改后的技能
-pwsh -NoProfile -File "C:\Users\ShuFen\Documents\Obsidian Vault\skills\cross-agent-skill-sync\scripts\sync-skill.ps1" -SkillName <skill-name>
-
-# 全量同步并修复全部跨端技能（含历史技能与断链修复）
+# 1) 全量双向检查与同步（新装或手改后立即生效）
 pwsh -NoProfile -File "C:\Users\ShuFen\Documents\Obsidian Vault\skills\cross-agent-skill-sync\scripts\sync-skill.ps1" -All
 
-# 仅只读体检所有跨端技能的联接与硬链接 inode 状态
+# 2) 仅只读体检全部跨端技能与 HardLink/Junction 状态
 pwsh -NoProfile -File "C:\Users\ShuFen\Documents\Obsidian Vault\skills\cross-agent-skill-sync\scripts\sync-skill.ps1" -All -VerifyOnly
+
+# 3) 显式安全卸载某个技能（自动备份后清理 Obsidian 与全 5 端）
+pwsh -NoProfile -File "C:\Users\ShuFen\Documents\Obsidian Vault\skills\cross-agent-skill-sync\scripts\sync-skill.ps1" -DeleteSkill <skill-name>
 ```
 
-脚本自动执行的跨端适配策略：
-- **Antigravity**（`C:\Users\ShuFen\.gemini\config\skills\<name>`）：建立**真实实体目录结构** + 递归创建 **NTFS 文件硬链接（HardLink）** 指向 Obsidian 权威文件（杜绝 Antigravity 在 Windows 上跳过目录级 Junction 的问题）。
-- **Claude Code**（`C:\Users\ShuFen\.claude\skills\<name>`）：**NTFS 目录联接（Junction）** → Obsidian 权威目录。
-- **Codex**（`C:\Users\ShuFen\.codex\skills\<name>`）：**NTFS 目录联接（Junction）** → Obsidian 权威目录。
-- **WorkBuddy**（`C:\Users\ShuFen\.workbuddy\skills\<name>`）：**NTFS 目录联接（Junction）** → Obsidian 权威目录。
-- **通用 `.agents` 标准**（`C:\Users\ShuFen\.agents\skills\<name>`）：**NTFS 目录联接（Junction）** → Obsidian 权威目录（供 Gemini CLI / OpenCode 等通用端使用；Antigravity 自动跳过该 Junction，不与 `.gemini/config/skills/` 重复）。
+### 3. 双向裁决、防复活与台账分层机制
 
-### 3. 同步 Obsidian Vault 技能台账
-
-新建技能时，同步更新以下两处登记（仅更新清单与计数，不改动库内规则条款）：
-1. `c:\Users\ShuFen\Documents\Obsidian Vault\index.md`：`skills/` 行的技能总数；
-2. `c:\Users\ShuFen\Documents\Obsidian Vault\CLAUDE.md` 第 8 节末尾「现有技能」列表。
-
-### 4. 核验并交付
-
-- 确认脚本输出中每个已安装 Agent 端均为 `PASS` 且 Antigravity `HardLink` inode 校验通过；
-- 告知用户权威源路径、已同步的 Agent 清单，并提醒「全局技能通常在**新开会话**时重新扫描生效」。
+1. **反向收编（任意端 → Obsidian → 全 5 端）**：不在 `sync-ignore.json` 中、且 `SKILL.md` 具备标准 YAML `name` + `description` 的新技能目录，会自动复制进 Obsidian `skills/` 并广播到全部 5 个 Agent。
+2. **断链冲突按新胜出 + 自动备份**：当 Antigravity 因原子保存导致硬链接断开且内容与 Obsidian 不一致时，比较 `LastWriteTimeUtc` 新者胜出；覆盖前必先备份旧文件至 `%LOCALAPPDATA%\cross-agent-skill-sync\backups\`，再重建 HardLink。
+3. **删技能防复活（`sync-state.json`）**：运行态状态与日志隔离存放在 `%LOCALAPPDATA%\cross-agent-skill-sync\`（不污染 Vault）。若你从 Obsidian 删掉已纳管技能，脚本先备份 Antigravity 副本，再同步清理全 5 端残留，绝不复活。
+4. **Obsidian 台账自动维护**：
+   - 脚本自动将最新精确总数写入 `Obsidian Vault\index.md`（仅数字变化时写盘）；
+   - 自动维护 `Obsidian Vault\skills\_registry.md`（仅状态变化时写盘，零刷新 mtime）；若 `_registry.md` 顶部出现 `[!WARNING] 待补 CLAUDE.md 第 8 节「现有技能」中文简介`，AI 应在对话中顺手补写一句中文简介。
 
 ## 输出
 
-- 权威技能目录：`c:\Users\ShuFen\Documents\Obsidian Vault\skills\<skill-name>\`
-- 5 个 Agent 全局目录的实时同步联接与控制台体检报告
-- 更新后的 Obsidian `index.md` 与 `CLAUDE.md` 技能清单
+- **权威技能目录**：`C:\Users\ShuFen\Documents\Obsidian Vault\skills\<skill-name>\`
+- **跨端链接形态**：Antigravity 为实体目录 + NTFS HardLink；ClaudeCode / Codex / WorkBuddy / OpenAgents 为 NTFS Directory Junction -> Obsidian
+- **Vault 状态视图与台账**：`Obsidian Vault\skills\_registry.md` 与 `Obsidian Vault\index.md`
+- **隔离运行态（不进 Vault）**：`%LOCALAPPDATA%\cross-agent-skill-sync\`（含 `sync-state.json`、`sync.log`、`backups\`）
 
 ## 坑
 
-- **Antigravity Windows 跳过目录级 Junction**：在 `~/.gemini/config/skills/` 下创建 NTFS Junction 后，文件虽可读但 Antigravity 启动扫描会静默跳过 `ReparsePoint` 目录导致技能不生效。必须使用「实体目录 + 文件 HardLink」。
-- **严禁对 Junction 使用 `Remove-Item -Recurse`**：旧版 PowerShell 对 Junction 递归删除存在误删目标目录内容的风险；本技能脚本严格先检测 `ReparsePoint` 属性并调用 `[System.IO.Directory]::Delete($path, $false)` 仅解除联接本身，永不触碰 Obsidian 源文件。
-- **原子保存导致 HardLink 断链**：部分编辑器保存文件时采用“写临时文件 → 重命名替换”，会给原路径分配新 inode 从而断开与 Antigravity 的硬链接。修改完 `SKILL.md` 后重跑一次 `sync-skill.ps1 -SkillName <name>`（或 `-All`）即可 1 秒重连修复。
-- **沙箱受限命令工具权限不足**：创建全局用户目录下的 Junction/HardLink 须使用原生终端命令（`run_command`），不要用受限于工作区沙箱的辅助检查工具。
-- **Obsidian 插件与非跨端旧技能**：`copilot-*`（Obsidian Copilot 插件自带技能）与无标准 YAML `name:`/`description:` frontmatter 的 `dialog-distill`，在 `-All` 模式下会自动跳过而不污染其他 Agent（确需同步可用 `-SkillName` 显式指定）。
+- **Antigravity Windows 跳过目录级 Junction**：`~/.gemini/config/skills/` 下若使用目录级 Junction，Antigravity 会静默跳过该技能；必须维持「实体目录 + 文件 HardLink」。
+- **严禁对 Junction 使用 `Remove-Item -Recurse`**：必须先检 `ReparsePoint` 属性并调用 `[System.IO.Directory]::Delete($path, $false)` 仅解除联接，绝不误删 Obsidian 源文件。
+- **新开会话才重新扫描生效**：全局技能目录变更通常在各 Agent **新开会话**时加载（现有长对话已缓存技能列表）。
+- **勿将状态/日志写入 Vault**：`sync-state.json` 与 `sync.log` 若放进 `Obsidian Vault\skills\cross-agent-skill-sync\` 会被硬链接同步到全部 Agent 并频繁触发云同步，必须隔离在 `%LOCALAPPDATA%`。
+- **单端专有技能勿删黑名单**：`grill-me` / `grilling` / `caveman` / `hindsight-coding-agent` / `copilot-*` / `.system` 已列入 `sync-ignore.json`，切勿移除以免把单端或内置插件技能广播污染全部 5 端。

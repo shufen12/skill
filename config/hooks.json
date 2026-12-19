@@ -6,5 +6,19 @@
         "timeout": 10
       }
     ]
+  },
+  "cross-agent-skill-autosync": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|mcp_agy-dart_fast_apply_edits",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:\\Users\\ShuFen\\.gemini\\antigravity\\bin\\node.exe \"C:\\Users\\ShuFen\\Documents\\Obsidian Vault\\skills\\cross-agent-skill-sync\\scripts\\skill-sync-hook.mjs\" --agent antigravity",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
   }
 }

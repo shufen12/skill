@@ -38,8 +38,8 @@ low-ROI syntax grinding, and context bloat across any unfamiliar field.
    - *Two-Tier Memory Separation*: Core structural mental models (capped at **<= 15 active items**) run on 2-day short-term clearance + **`+7` and `+14` day** cross-week checks (optional 7-day `<= 15`-card Anki trial); low-frequency flags/parameters go directly to `cheatsheet.md` for open lookup.
    - Ask **2 quick active-recall questions** (`<= 2 min`) in **plain text** (never multiple-choice cards, so closed-book retrieval stays intact).
 3. **Stage B Opening (10-Minute Timed Real-Problem Cold Start)**:
-   - **Drop 15-min chat quizzes**: Start directly with **1 timed, zero-AI real exam/OJ/benchmark problem** (`10 min`) in the target medium/language.
-   - **Tool/IDE Offloading + `<= 5` Structural Fatal Traps**: Graduate foundational syntax and spelling/typo checks to IDE linters/compilers (e.g., `Pylance`/`Ruff`) and reference cards. Track **at most 5 structural/conceptual fatal traps** in the handoff file.
+   - **Drop 15-min chat quizzes (Mistake-First Cold Start)**: Check `mistake_log.md` first; if active items have `下次重刷 <= today`, prioritize **1–2 due items** for zero-AI blind re-test (`R1 +3d -> R2 +7d -> Graduate`; reset to `R1 +2d` on failure). Only start a new timed, zero-AI real exam/OJ/benchmark problem (`10 min`) when no mistakes are due.
+   - **Tool/IDE Offloading + `<= 5` Structural Fatal Traps**: Graduate foundational syntax and spelling/typo checks to IDE linters/compilers (e.g., `Pylance`/`Ruff`) and reference cards. Track **at most 5 structural/conceptual fatal traps** in the handoff file; any recurring root cause triggered `>= 2` times in `mistake_log.md` is auto-promoted here.
 
 ---
 
@@ -90,8 +90,12 @@ When ending a session ("打卡 / 更新进度 / 今天先到这里"):
 3. **Dictionary Freeze & Pocket Cards (`<= 120` lines)**:
    - During Stage A, append new lesson syntax to `cheatsheet.md` before practice and read it only on demand.
    - Once in Stage B, **freeze bulky `cheatsheet.md` as read-only**; maintain only a compact **`<= 120`-line `pocket_cards.md`** holding core mental models, high-frequency templates, active fatal traps, and interview talking points.
-4. **Partial Inspection & Session Splitting**: Read large files (`.ipynb`, logs) selectively by latest sections; suggest `/compact` or a fresh session backed by the handoff file when conversations grow long.
-5. **Post-Check-in 4-Column Debrief Table**: Always present `类别 | 知识点 / 操作 | 今日表现与底层原因 | 正确写法 / 为什么重要` highlighting both `⚠️ 卡壳/致命坑` and `⭐ 没错但关键/面试加分点`.
-6. **Weekly 4-Metric Pulse Check (3 min on Sundays)**:
+4. **Zero-Spoiler Mistake Re-Test Scheduler (`mistake_log.md`, Stage B)**:
+   - Maintain a separate lightweight Markdown table for code/problem-solving drills (never verbal Q&As or syntax/spelling typos), strictly limited to 3 root-cause tags: `审题/口径`, `思路卡壳`, `边界翻车`.
+   - Keep 7 spoiler-free columns (`题源/题号 | 错因标签 | 题意/卡壳误区(≤20字) | 审题触发口诀 | 轮次 | 下次重刷 | 错次`) — never paste full prompts or code solutions (reusable templates belong in `pocket_cards.md`).
+   - AI auto-logs qualifying misses and advances/resets/graduates re-tested items during wrap-up/check-in (`R1 +3d -> R2 +7d -> Graduate`; move graduated rows to bottom archive).
+5. **Partial Inspection & Session Splitting**: Read large files (`.ipynb`, logs) selectively by latest sections; suggest `/compact` or a fresh session backed by the handoff file when conversations grow long.
+6. **Post-Check-in 4-Column Debrief Table**: Always present `类别 | 知识点 / 操作 | 今日表现与底层原因 | 正确写法 / 为什么重要` highlighting both `⚠️ 卡壳/致命坑` and `⭐ 没错但关键/面试加分点`.
+7. **Weekly 4-Metric Pulse Check (3 min on Sundays)**:
    - **Stage A**: Black-box solo completion (`>= 60%→80%`), 7-day cross-week recall pass rate (`>= 75%`), Verification + 3-sentence synthesis rate (`100%`), Main-line progress ratio (`>= 60%`).
    - **Stage B (ROI-Focused)**: Weekly real-problem/OJ additions & zero-hint pass rate, Milestone on-time delivery rate, Green-Zone 3-question defense pass rate, Concrete portfolio/resume/exam deliverable delta.

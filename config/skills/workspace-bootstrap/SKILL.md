@@ -55,7 +55,7 @@ writing any file, use `ask_question` (recommended option first) to confirm:
 - **Tooling Rule**: Inside `Obsidian Vault`, **always use native `write_file`
   and `edit_file`** (avoid `apply_edits` Windows `EPERM` lock errors).
 - **Strict Isolation**: **ONLY write inside `ai-memory/`**. **NEVER touch
-  `wiki/`, `原始资料/`, `我的/`, `CLAUDE.md`, `AGENTS.md`, or `index.md`**
+  `00_收件箱/`, `01_主线项目/`, `02_知识库/`, `03_资料库/`, `CLAUDE.md`, `AGENTS.md`, or `index.md`**
   unless separately and explicitly requested under `CLAUDE.md`.
 - **No Log Duplication**: Register project entry points, positioning, and
   constraints in `projects.md` (and stable cross-workspace background in

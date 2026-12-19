@@ -11,6 +11,16 @@
         "version": "0.3.0-agy.cf6ff9a7"
       }
     },
+    "chrome-devtools-plugin": {
+      "installProvenance": {
+        "installedAt": "2026-12-16T02:32:35.774525Z"
+      },
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/chrome-devtools-plugin",
+        "marketplace": "antigravity-plugins-official",
+        "version": "1.14.0"
+      }
+    },
     "swarm": {
       "enabled": true
     }
@@ -25,6 +35,26 @@
     },
     "obsidian-prism/daemon": {
       "projectId": "4188fc07-20dd-4952-819a-19638bdf0baf",
+      "schemaVersion": 1
+    },
+    "obsidian-weekly-digest": {
+      "argumentValues": null,
+      "enabled": true,
+      "projectId": "9f8ec1cb-9e35-4ecc-8aa7-5cd6508ec0d5",
+      "resolvedPermissions": {
+        "accessGrants": [
+          "command(python \"c:\\Users\\ShuFen\\Documents\\Obsidian Vault\\90_模板与视图\\scripts\\vault_hygiene.py\")",
+          "command(python)",
+          "read_file(C:/Users/ShuFen/Documents/Obsidian Vault)",
+          "write_file(C:/Users/ShuFen/Documents/Obsidian Vault)",
+          "read_file(C:/Users/ShuFen/学习初级数据/notes)",
+          "read_file(C:/Users/ShuFen/aaa-毕业论文/notes)",
+          "read_file(C:/Users/ShuFen/量化/notes)"
+        ],
+        "workspaceUris": [
+          "file:///c:/Users/ShuFen/Documents/Obsidian%20Vault"
+        ]
+      },
       "schemaVersion": 1
     },
     "swarm/swarm_board": {
